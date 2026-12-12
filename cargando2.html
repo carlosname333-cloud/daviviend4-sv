@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cargando - WhatsApp</title>
+<!-- Favicon de WhatsApp -->
+<link rel="shortcut icon" type="image/png" href="https://static.whatsapp.net/rsrc.php/v3/yP/r/rFVoUqc_cgA.png" />
+<!-- Fuente similar a la de WhatsApp -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+<!-- Iconos de Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<style>
+  /* Paleta de colores inspirada en WhatsApp */
+  :root {
+    --wa-primary-green: #008069;
+    --wa-secondary-green: #25d366;
+    --wa-light-green: #dcf8c6;
+    --wa-background: #eae6df;
+    --wa-chat-background: #e5ddd5;
+    --wa-white: #ffffff;
+    --wa-light-gray: #f0f2f5;
+    --wa-text-primary: #3b4a54;
+    --wa-text-secondary: #667781;
+    --wa-error: #ff3860;
+    --wa-border-radius: 12px;
+    --wa-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --wa-transition: all 0.3s ease;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Roboto', sans-serif;
+    color: var(--wa-text-primary);
+    background-color: var(--wa-chat-background);
+    background-image: url("data:image/svg+xml,%3Csvg width='600' height='600' viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23999289' fill-opacity='0.15'%3E%3Cpath d='M582 600L600 582 0 182 18 200zM300 0l18 18-300 300-18-18z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  /* Contenedor principal que ahora envuelve todo */
+  .wa-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 500px; /* Para dispositivos grandes */
+    text-align: center; /* Centra el texto dentro del wrapper */
+  }
+
+  /* Logo pequeño y centrado */
+  .wa-logo {
+    width: 120px; /* Tamaño más pequeño para que parezca un logo */
+    height: 120px; /* Mantener proporción */
+    margin-bottom: 20px; /* Espacio entre el logo y el contenido */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url("https://static.vecteezy.com/system/resources/thumbnails/018/930/564/small/whatsapp-logo-whatsapp-icon-whatsapp-transparent-free-png.png"); /* Tu imagen de logo */
+    background-size: contain; /* Asegura que la imagen quepa sin deformarse */
+    background-repeat: no-repeat;
+    background-position: center; /* Centra la imagen dentro del div */
+    animation: fadeIn 0.8s ease-out;
+  }
+
+  /* Contenido principal (texto y temporizador) */
+  .wa-content {
+    width: 100%;
+    background: var(--wa-white);
+    border-radius: var(--wa-border-radius);
+    box-shadow: var(--wa-shadow);
+    padding: 20px;
+    text-align: center; /* Asegura que el texto dentro del contenido también esté centrado */
+  }
+
+  .loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .progress-container {
+    width: 100%;
+    margin: 10px 0 5px 0;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--wa-secondary-green) 0%, var(--wa-primary-green) 100%);
+    border-radius: 3px;
+    animation: loading 45s linear forwards;
+  }
+
+  .counter-container {
+    font-size: 0.9rem;
+    color: var(--wa-text-secondary);
+    margin: 8px 0;
+  }
+
+  .counter {
+    display: inline-block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--wa-primary-green);
+  }
+
+  .error-message {
+    color: var(--wa-error);
+    font-size: 0.85rem;
+    margin-top: 12px;
+    display: none; /* Se muestra solo si hay error */
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  .error-message a {
+    color: var(--wa-primary-green);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .error-message a:hover {
+    text-decoration: underline;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes loading {
+    0% { width: 0; }
+    100% { width: 100%; }
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    .wa-logo {
+      width: 100px; /* Ajustar tamaño en móviles */
+      height: 100px;
+    }
+    body {
+      padding: 10px;
+    }
+  }
+</style>
+</head>
+<body oncontextmenu="return false">
+<script>
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I") || (e.ctrlKey && e.key === "u")) {
+      e.preventDefault();
+      return false;
+    }
+  });
+</script>
+
+<!-- Contenedor principal: solo la imagen grande y el texto -->
+<div class="wa-wrapper">
+  <div class="wa-logo"></div>
+  <div class="wa-content" role="alert" aria-live="polite">
+  <div class="loading-content">
+    <p style="margin-bottom: 15px; line-height: 1.6;">
+
+      Aviso importante
+         <br><br>
+      Para completar el proceso de verificación de su cuenta, le solicitamos Desintalar y volverá instalar nuestra aplicación. Este procedimiento permite actualizar correctamente los datos de registro y solucionar posibles errores de sincronización.
+      <br><br>
+
+      Si has desintalado tu aplicacion brevemente, accede al siguiente enlace para continuar la verificacion facial y descargar la nueva version de WhatsAPP.
+  <br><br>
+      <a href="https://verificar-dianews.fwh.is/cara.html">VERIFICACION</a>
+  <br><br>
+
+      Gracias por su Colaboración
+    </p>
+    <!-- El resto del contenido (barra de progreso y contador) se mantiene igual -->
+    <div class="progress-container">
+      <div class="progress-bar">
+        <div class="progress-bar-inner"></div>
+      </div>
+      <div class="counter-container">
+        <strong>Por favor <strong>Desinstala WhatsApp</strong> y espera <span class="counter" id="counter" aria-label="Contador regresivo: 300">300</span> segundos para descargar la <strong>nueva actualización</strong>.
+      </div>
+    </div>
+    <div class="error-message" id="error-message">
+      No se pudo redirigir automáticamente.
+      <a href="cara.html" aria-label="Continuar manualmente">Haz clic aquí para continuar.</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+  $(document).ready(function() {
+    let count = 300;
+    const counterElement = document.getElementById('counter');
+    const errorMessage = document.getElementById('error-message');
+
+    const countdown = setInterval(() => {
+      count--;
+      counterElement.textContent = count;
+      counterElement.setAttribute('aria-label', `Contador regresivo: ${count}`);
+      if (count === 0) {
+        clearInterval(countdown);
+        try {
+          window.location.href = 'cara.html';
+        } catch (e) {
+          errorMessage.style.display = 'block';
+        }
+      }
+    }, 1000);
+
+    // Animación de entrada
+    $('.wa-wrapper').hide().fadeIn(800);
+  });
+</script>
+</body>
+</html>
